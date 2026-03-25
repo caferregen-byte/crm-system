@@ -28,10 +28,11 @@ export default async function WufooSetupPage() {
     <div className="space-y-10">
       <header className="space-y-2">
         <h1 className="text-4xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-          Wufoo bağlantısı
+          Wufoo ile bağlan
         </h1>
         <p className="max-w-2xl text-lg text-zinc-500">
-          Formdan gelen her başvuru otomatik lead olur.
+          Formdan gelen her başvuru otomatik lead olur. Aşağıdaki adımlar herkes için yazıldı; kopyala–yapıştır
+          yeterli.
         </p>
       </header>
 
