@@ -66,9 +66,24 @@ export function extractContactHints(fields: FlatFields): {
   let email: string | undefined;
   let phone: string | undefined;
 
+  // Bu formda: Field1=Cinsiyet, Field2=Adı, Field3=Soyadı
+  const f2 = lower["field2"]?.trim();
+  const f3 = lower["field3"]?.trim();
+  const looksLikeName = (v: string) => v.length > 0 && !v.includes("@") && !/^\d{4,}$/.test(v);
+  if (f2 && looksLikeName(f2)) {
+    name = f3 && looksLikeName(f3) ? `${f2} ${f3}` : f2;
+  }
+
+  // Fallback: genel tarama
+  if (!name) {
+    for (const [k, v] of Object.entries(lower)) {
+      if (!v.trim()) continue;
+      if ((k.includes("name") || k === "field1") && looksLikeName(v)) name = v.trim();
+    }
+  }
+
   for (const [k, v] of Object.entries(lower)) {
     if (!v.trim()) continue;
-    if (k.includes("name") || k === "field1") name = v.trim();
     if (k.includes("mail") || v.includes("@")) email = v.trim();
     if (k.includes("phone") || k.includes("tel") || /^\+?\d[\d\s-]{6,}$/.test(v))
       phone = v.trim();

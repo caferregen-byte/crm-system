@@ -1,16 +1,80 @@
 import Link from "next/link";
-import { Search, Phone, ChevronRight, Star } from "lucide-react";
+import { Search, ChevronRight } from "lucide-react";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { runPrisma } from "@/lib/safe-prisma";
 import { DbConnectionProblem } from "@/components/db-connection-problem";
-import { IntentLegend } from "@/components/intent-legend";
 
 export const dynamic = "force-dynamic";
 
 type Props = {
   searchParams: Promise<{ completeness?: string; q?: string; filter?: string }>;
 };
+
+function extractWufooExtras(raw: string | null): {
+  meslek?: string;
+  butce?: string;
+  ciro?: string;
+} {
+  if (!raw) return {};
+  let payload: Record<string, unknown>;
+  try {
+    payload = JSON.parse(raw) as Record<string, unknown>;
+  } catch {
+    return {};
+  }
+
+  const get = (k: string): string | undefined => {
+    const v = payload[k];
+    return typeof v === "string" && v.trim() ? v.trim() : undefined;
+  };
+
+  // Form sırası: Field1=Cinsiyet, Field2=Adı, Field3=Soyadı, Field4=Email,
+  // Field5=Tel, Field6=Ülke, Field7=Meslek, Field13=Ciro, Field16=Bütçe seçimi
+  const meslek = get("Field7");
+
+  let butce: string | undefined;
+  let ciro: string | undefined;
+
+  for (const v of Object.values(payload)) {
+    if (typeof v !== "string" || !v.trim()) continue;
+    const t = v.trim();
+    if (!butce && /^(3000|6000|9000)\s*Euro$/i.test(t)) {
+      butce = t.replace(/\s*Euro$/i, "€");
+    }
+    if (!ciro && /^Aylık/.test(t)) {
+      // "Aylık 3.000€ ile 10.000€ arasında" → "3-10K€"
+      ciro = t
+        .replace(/^Aylık\s*/, "")
+        .replace(/ 'dan daha az/i, " altı")
+        .replace(/ 'den daha fazla/i, "+")
+        .replace(/ ile .+ arasında/i, "+");
+    }
+  }
+
+  return { meslek, butce, ciro };
+}
+
+function sicaklikBadge(score: number | null) {
+  if (score == null) return null;
+  if (score >= 70)
+    return (
+      <span className="inline-flex items-center rounded-full bg-[var(--apple-green)]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--apple-green)]">
+        Sıcak
+      </span>
+    );
+  if (score >= 40)
+    return (
+      <span className="inline-flex items-center rounded-full bg-[var(--apple-orange)]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--apple-orange)]">
+        Orta
+      </span>
+    );
+  return (
+    <span className="inline-flex items-center rounded-full bg-[var(--apple-red)]/15 px-2.5 py-0.5 text-[11px] font-semibold text-[var(--apple-red)]">
+      Soğuk
+    </span>
+  );
+}
 
 export default async function LeadsPage({ searchParams }: Props) {
   const sp = await searchParams;
@@ -71,16 +135,21 @@ export default async function LeadsPage({ searchParams }: Props) {
 
   return (
     <div className="space-y-10">
-      <header className="space-y-2">
+      <header className="space-y-3">
         <h1 className="text-apple-heading text-[var(--foreground)]">Leadler</h1>
-        <IntentLegend />
+        <div className="flex items-center gap-4 text-[13px] text-[var(--muted)]">
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[var(--apple-green)]" />
+            Tam başvuru
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[var(--apple-orange)]" />
+            Eksik başvuru
+          </span>
+        </div>
       </header>
 
-      <form
-        className="flex flex-wrap items-center gap-2"
-        action="/leads"
-        method="get"
-      >
+      <form className="flex flex-wrap items-center gap-2" action="/leads" method="get">
         <div className="relative min-w-[min(100%,16rem)] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
           <input
@@ -106,8 +175,8 @@ export default async function LeadsPage({ searchParams }: Props) {
           className="rounded-full border border-[var(--apple-border)] bg-[var(--apple-surface)] px-4 py-2.5 text-[15px] outline-none focus:ring-2 focus:ring-[var(--apple-ring)]"
         >
           <option value="">Form</option>
-          <option value="INCOMPLETE">Sarı</option>
-          <option value="COMPLETE">Yeşil</option>
+          <option value="INCOMPLETE">Eksik</option>
+          <option value="COMPLETE">Tam</option>
         </select>
         <button type="submit" className="btn-apple-primary">
           Uygula
@@ -115,29 +184,27 @@ export default async function LeadsPage({ searchParams }: Props) {
       </form>
 
       <div className="apple-card apple-card--flush overflow-hidden">
-        <table className="w-full min-w-[640px] text-left text-[15px]">
+        <table className="w-full min-w-[860px] text-left text-[14px]">
           <thead className="border-b border-[var(--apple-border)]">
             <tr>
-              <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
-                {" "}
-              </th>
+              <th className="w-8 px-4 py-3" />
               <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
                 İsim
               </th>
               <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
-                Aşama
+                Meslek
               </th>
               <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
-                <span className="inline-flex items-center gap-1">
-                  <Phone className="h-3 w-3 opacity-50" />
-                  Arama
-                </span>
+                Bütçe
               </th>
               <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
-                Intent
+                Sıcaklık
               </th>
               <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
-                Son aksiyon
+                AI Özet
+              </th>
+              <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+                Son görüşme
               </th>
               <th className="px-4 py-3 text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
                 Sonraki adım
@@ -145,130 +212,140 @@ export default async function LeadsPage({ searchParams }: Props) {
             </tr>
           </thead>
           <tbody>
-            {leads.map((l) => (
-              <tr
-                key={l.id}
-                className="group border-b border-[var(--apple-border)]/60 transition hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
-              >
-                <td className="px-4 py-3.5">
-                  <div className="flex items-center gap-2">
+            {leads.map((l) => {
+              const extras = extractWufooExtras(l.rawWufooPayload ?? null);
+              return (
+                <tr
+                  key={l.id}
+                  className="group border-b border-[var(--apple-border)]/60 transition hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
+                >
+                  {/* Dot */}
+                  <td className="px-4 py-3.5">
                     <span
-                      className={`h-2 w-2 shrink-0 rounded-full ${
+                      className={`block h-2.5 w-2.5 rounded-full ${
                         l.completeness === "COMPLETE"
                           ? "bg-[var(--apple-green)]"
                           : "bg-[var(--apple-orange)]"
                       }`}
-                      title={l.completeness === "COMPLETE" ? "Tam" : "Eksik"}
+                      title={l.completeness === "COMPLETE" ? "Tam başvuru" : "Eksik başvuru"}
                     />
-                    {l.isBlacklisted && (
-                      <span className="text-[10px] font-medium uppercase tracking-wide text-[var(--muted)]">
-                        BL
+                  </td>
+
+                  {/* İsim */}
+                  <td className="px-4 py-3.5">
+                    <Link
+                      href={`/leads/${l.id}`}
+                      className="block font-medium text-[var(--foreground)] hover:underline"
+                    >
+                      {l.name ?? l.email ?? l.phone ?? "İsimsiz"}
+                    </Link>
+                    {l.email && l.name && l.name !== l.email && (
+                      <span className="mt-0.5 block text-[11px] text-[var(--muted)]">
+                        {l.email}
                       </span>
                     )}
-                    {l.idealClient && (
-                      <Star
-                        className="h-3.5 w-3.5 shrink-0 text-[var(--apple-orange)]"
-                        fill="currentColor"
-                        aria-label="İdeal"
-                      />
-                    )}
-                  </div>
-                </td>
-                <td className="px-4 py-3.5">
-                  <Link
-                    href={`/leads/${l.id}`}
-                    className="inline-flex items-center gap-2 font-medium text-[var(--foreground)] hover:underline"
-                  >
-                    {l.name ?? l.email ?? l.phone ?? "İsimsiz"}
-                  </Link>
-                </td>
-                <td className="px-4 py-3.5 text-[var(--muted)]">{l.stage}</td>
-                <td className="px-4 py-3.5 tabular-nums text-[var(--muted)]">
-                  {l.callCount}
-                  {l.unreachableCount > 0 && (
-                    <span className="text-[var(--muted)]"> · {l.unreachableCount} ulaş.</span>
-                  )}
-                </td>
-                <td className="px-4 py-3.5">
-                  <div className="flex min-w-[7rem] items-center gap-2">
-                    <div
-                      className="h-2 w-16 overflow-hidden rounded-full bg-black/[0.08] dark:bg-white/[0.1]"
-                      title={l.intentScore != null ? `Intent ${l.intentScore}` : undefined}
-                    >
-                      <div
-                        className={`h-full rounded-full ${
-                          l.intentScore == null
-                            ? "bg-[var(--muted)]"
-                            : l.intentScore >= 70
-                              ? "bg-[var(--apple-green)]"
-                              : l.intentScore >= 40
-                                ? "bg-[var(--apple-orange)]"
-                                : "bg-[var(--apple-red)]"
-                        }`}
-                        style={{
-                          width: `${Math.min(100, Math.max(0, l.intentScore ?? 0))}%`,
-                        }}
-                      />
-                    </div>
-                    <span className="tabular-nums text-[var(--foreground)]">
-                      {l.intentScore ?? "—"}
-                    </span>
-                  </div>
-                </td>
-                <td className="max-w-[10rem] px-4 py-3.5 text-[12px] text-[var(--muted)]">
-                  {l.callLogs[0] ? (
-                    <span className="line-clamp-2" title={l.callLogs[0].note ?? ""}>
-                      {l.callLogs[0].outcome}
-                      {l.callLogs[0].createdAt && (
-                        <span className="mt-0.5 block text-[11px] text-[var(--muted)]">
-                          {new Date(l.callLogs[0].createdAt).toLocaleString("tr-TR", {
-                            day: "numeric",
-                            month: "short",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </span>
-                      )}
-                    </span>
-                  ) : l.lastContactAt ? (
-                    new Date(l.lastContactAt).toLocaleString("tr-TR", {
-                      day: "numeric",
-                      month: "short",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })
-                  ) : (
-                    "—"
-                  )}
-                </td>
-                <td className="px-4 py-3.5">
-                  <Link
-                    href={`/leads/${l.id}`}
-                    className="inline-flex items-center gap-0.5 hover:text-[var(--apple-blue)]"
-                  >
-                    {l.nextFollowUpAt ? (
+                  </td>
+
+                  {/* Meslek */}
+                  <td className="max-w-[160px] px-4 py-3.5">
+                    {extras.meslek ? (
                       <span
-                        className={
-                          new Date(l.nextFollowUpAt) < startOfToday
-                            ? "font-semibold text-[var(--apple-red)]"
-                            : "text-[var(--foreground)]"
-                        }
+                        className="block truncate text-[var(--foreground)]"
+                        title={extras.meslek}
                       >
-                        {new Date(l.nextFollowUpAt).toLocaleString("tr-TR", {
+                        {extras.meslek}
+                      </span>
+                    ) : (
+                      <span className="text-[var(--muted)]">—</span>
+                    )}
+                  </td>
+
+                  {/* Bütçe */}
+                  <td className="px-4 py-3.5">
+                    {extras.butce ? (
+                      <span className="font-medium text-[var(--foreground)]">{extras.butce}</span>
+                    ) : (
+                      <span className="text-[var(--muted)]">—</span>
+                    )}
+                    {extras.ciro && (
+                      <span className="mt-0.5 block text-[11px] text-[var(--muted)]">
+                        Ciro: {extras.ciro}
+                      </span>
+                    )}
+                  </td>
+
+                  {/* Sıcaklık */}
+                  <td className="px-4 py-3.5">
+                    {sicaklikBadge(l.intentScore)}
+                  </td>
+
+                  {/* AI Özet */}
+                  <td className="max-w-[220px] px-4 py-3.5">
+                    {l.aiSummary ? (
+                      <span
+                        className="block line-clamp-2 text-[12px] text-[var(--muted)]"
+                        title={l.aiSummary}
+                      >
+                        {l.aiSummary}
+                      </span>
+                    ) : (
+                      <span className="text-[12px] text-[var(--muted)]">—</span>
+                    )}
+                  </td>
+
+                  {/* Son görüşme */}
+                  <td className="px-4 py-3.5 text-[12px] text-[var(--muted)]">
+                    {l.callLogs[0] ? (
+                      <span>
+                        {new Date(l.callLogs[0].createdAt).toLocaleString("tr-TR", {
                           day: "numeric",
                           month: "short",
                           hour: "2-digit",
                           minute: "2-digit",
                         })}
                       </span>
+                    ) : l.lastContactAt ? (
+                      new Date(l.lastContactAt).toLocaleString("tr-TR", {
+                        day: "numeric",
+                        month: "short",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })
                     ) : (
-                      <span className="text-[var(--muted)]">—</span>
+                      "—"
                     )}
-                    <ChevronRight className="h-4 w-4 opacity-0 transition group-hover:opacity-60" />
-                  </Link>
-                </td>
-              </tr>
-            ))}
+                  </td>
+
+                  {/* Sonraki adım */}
+                  <td className="px-4 py-3.5">
+                    <Link
+                      href={`/leads/${l.id}`}
+                      className="inline-flex items-center gap-0.5 hover:text-[var(--apple-blue)]"
+                    >
+                      {l.nextFollowUpAt ? (
+                        <span
+                          className={
+                            new Date(l.nextFollowUpAt) < startOfToday
+                              ? "text-[12px] font-semibold text-[var(--apple-red)]"
+                              : "text-[12px] text-[var(--foreground)]"
+                          }
+                        >
+                          {new Date(l.nextFollowUpAt).toLocaleString("tr-TR", {
+                            day: "numeric",
+                            month: "short",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                      ) : (
+                        <span className="text-[12px] text-[var(--muted)]">—</span>
+                      )}
+                      <ChevronRight className="h-4 w-4 opacity-0 transition group-hover:opacity-60" />
+                    </Link>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
         {leads.length === 0 && (

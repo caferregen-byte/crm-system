@@ -76,12 +76,10 @@ export async function ingestWufooPayload(body: Record<string, unknown>): Promise
   }
 
   let ai: Awaited<ReturnType<typeof analyzeLeadFromFields>> | undefined;
-  if (completeness === "COMPLETE") {
-    try {
-      ai = await analyzeLeadFromFields(fields);
-    } catch {
-      /* AI opsiyonel */
-    }
+  try {
+    ai = await analyzeLeadFromFields(fields);
+  } catch {
+    /* AI opsiyonel */
   }
 
   const data = {
