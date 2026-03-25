@@ -7,10 +7,16 @@ import {
 } from "@/lib/wufoo";
 import { analyzeLeadFromFields } from "@/lib/ai-analyze";
 
-function requiredFieldKeysFromEnv(): string[] | null {
+async function requiredFieldKeys(): Promise<string[] | null> {
+  // Önce env'e bak
   const raw = process.env.WUFOO_REQUIRED_FIELDS?.trim();
-  if (!raw) return null;
-  return raw.split(",").map((s) => s.trim()).filter(Boolean);
+  if (raw) return raw.split(",").map((s) => s.trim()).filter(Boolean);
+  // Sonra DB'ye bak
+  try {
+    const row = await prisma.settings.findUnique({ where: { key: "WUFOO_REQUIRED_FIELDS" } });
+    if (row?.value) return row.value.split(",").map((s) => s.trim()).filter(Boolean);
+  } catch { /* ignore */ }
+  return null;
 }
 
 function normEmail(e: string | undefined): string | null {
@@ -52,7 +58,7 @@ export async function ingestWufooPayload(body: Record<string, unknown>): Promise
 
   const { completeness, missing } = assessCompleteness(
     fields,
-    requiredFieldKeysFromEnv()
+    await requiredFieldKeys()
   );
 
   const hints = extractContactHints(fields);
