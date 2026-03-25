@@ -1,11 +1,11 @@
-// Closer CRM — SQLite yerel / tek dosya (Postgres’e geçerken enum+Json geri eklenebilir)
+// Closer CRM — SQLite yerel / tek dosya (Postgres'e geçerken enum+Json geri eklenebilir)
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -23,15 +23,10 @@ model Lead {
   country   String?
   city      String?
 
-  /// WUFOO | INSTAGRAM_DM | WHATSAPP | MANUAL | REFERRAL | EMAIL | WEBSITE
   source    String @default("WUFOO")
-  /// NEW_LEAD | INCOMPLETE_LEAD | COMPLETE_LEAD | QUALIFIED | UNQUALIFIED | IDEAL_CLIENT | OPPORTUNITY | FOLLOW_UP_NEEDED | LOST_FOR_NOW | LOST_FOREVER | REACTIVATION | BLACKLIST_TAG
   leadType  String @default("NEW_LEAD")
 
-  /// Wufoo gövdesi JSON string
   rawWufooPayload String?
-
-  /// 5 kapılı kalifikasyon (JSON string)
   qualJson String?
 
   completeness String @default("INCOMPLETE")
