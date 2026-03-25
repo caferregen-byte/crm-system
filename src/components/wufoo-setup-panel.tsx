@@ -320,7 +320,7 @@ export function WufooSetupPanel({ baseUrl }: { baseUrl: string }) {
       </section>
       {/* ——— / Wufoo Bağlantı Paneli ——— */}
 
-      <section className=”rounded-2xl border border-zinc-200/80 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/40”>
+      <section className="rounded-2xl border border-zinc-200/80 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900/40">
         <label className="text-xs font-medium uppercase tracking-widest text-zinc-400">
           Wufoo’nun göreceği site adresi
         </label>
