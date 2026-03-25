@@ -1,7 +1,20 @@
 import { NextResponse } from "next/server";
 import { ingestWufooPayload } from "@/lib/wufoo-ingest";
+import { prisma } from "@/lib/db";
 
 export const runtime = "nodejs";
+
+async function getWebhookSecret(): Promise<string | undefined> {
+  // Önce env
+  const env = process.env.WUFOO_WEBHOOK_SECRET?.trim();
+  if (env) return env;
+  // Sonra DB
+  try {
+    const row = await prisma.settings.findUnique({ where: { key: "WUFOO_WEBHOOK_SECRET" } });
+    if (row?.value) return row.value;
+  } catch { /* ignore */ }
+  return undefined;
+}
 
 /** Bazı doğrulayıcılar önce HEAD ister */
 export async function HEAD() {
@@ -22,8 +35,8 @@ export async function GET() {
   });
 }
 
-function verifySecret(request: Request, body?: Record<string, unknown>): boolean {
-  const secret = process.env.WUFOO_WEBHOOK_SECRET;
+async function verifySecret(request: Request, body?: Record<string, unknown>): Promise<boolean> {
+  const secret = await getWebhookSecret();
   if (!secret) return true;
   const header = request.headers.get("x-webhook-secret");
   const url = new URL(request.url);
@@ -61,7 +74,7 @@ export async function POST(request: Request) {
 
   // Wufoo entegrasyonu kaydederken çoğu zaman gövdesiz veya test POST atar; 401 burada "URL hatalı" hatasına yol açar.
   if (isEmptyPayload) {
-    if (verifySecret(request, body)) {
+    if (await verifySecret(request, body)) {
       return NextResponse.json({ ok: true, ping: true });
     }
     return NextResponse.json({
@@ -73,7 +86,7 @@ export async function POST(request: Request) {
   }
 
   // Wufoo arayüzü 401/403 görünce "please check the url" veriyor; lead oluşturmadan 200 dön.
-  if (!verifySecret(request, body)) {
+  if (!await verifySecret(request, body)) {
     return NextResponse.json(
       {
         ok: true,
