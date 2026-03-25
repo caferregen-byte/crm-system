@@ -1,4 +1,4 @@
-/ Closer CRM — SQLite yerel / tek dosya (Postgres’e geçerken enum+Json geri eklenebilir)
+// Closer CRM — SQLite yerel / tek dosya (Postgres’e geçerken enum+Json geri eklenebilir)
 
 generator client {
   provider = "prisma-client-js"
