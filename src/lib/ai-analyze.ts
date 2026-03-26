@@ -15,6 +15,26 @@ function trunc(s: string, max: number): string {
   return t.length <= max ? t : t.slice(0, max).trimEnd() + "…";
 }
 
+function fieldByKeysOrHints(
+  fields: FlatFields | undefined,
+  exactKeys: string[],
+  hintPatterns: RegExp[]
+): string {
+  if (!fields) return "";
+  for (const k of exactKeys) {
+    const v = fields[k]?.trim();
+    if (v) return v;
+  }
+
+  for (const [k, raw] of Object.entries(fields)) {
+    const key = k.toLowerCase();
+    const value = raw?.trim();
+    if (!value) continue;
+    if (hintPatterns.some((p) => p.test(key))) return value;
+  }
+  return "";
+}
+
 function heuristicAnalysis(text: string, fields?: FlatFields): AiLeadAnalysis {
   const safe = typeof text === "string" ? text : "";
   const lower = safe.toLowerCase();
@@ -50,19 +70,35 @@ function heuristicAnalysis(text: string, fields?: FlatFields): AiLeadAnalysis {
   const parcalar: string[] = [];
 
   // Field6: Tam olarak ne iş yapıyorsun?
-  const is = fields?.["Field6"]?.trim();
+  const is = fieldByKeysOrHints(
+    fields,
+    ["Field6"],
+    [/tam olarak ne iş/, /ne is yapiyorsun/, /iş yapıyorsun/, /meslek/, /is\/meslek/]
+  );
   if (is && is.length > 2) parcalar.push(trunc(is, 45));
 
   // Field8: 12 haftalık hedef
-  const hedef = fields?.["Field8"]?.trim();
+  const hedef = fieldByKeysOrHints(
+    fields,
+    ["Field8"],
+    [/12 hafta/, /hangi hedefe ulaşmak/, /hangi konuda destek/, /hedefin nedir/]
+  );
   if (hedef && hedef.length > 2) parcalar.push(`Hedef: ${trunc(hedef, 55)}`);
 
   // Field9: En büyük engel
-  const engel = fields?.["Field9"]?.trim();
+  const engel = fieldByKeysOrHints(
+    fields,
+    ["Field9"],
+    [/en büyük engel/, /zorlaştı?ran/, /aşamadığın/, /neden başaramad/]
+  );
   if (engel && engel.length > 2) parcalar.push(`Engel: ${trunc(engel, 55)}`);
 
   // Field11: Ne zamandır
-  const suredir = fields?.["Field11"]?.trim();
+  const suredir = fieldByKeysOrHints(
+    fields,
+    ["Field11"],
+    [/ne zamandır/, /ne kadar süredir/, /sorunu ne zamandır/, /since when/]
+  );
   if (suredir && suredir.length > 0) parcalar.push(`${suredir} zamandır`);
 
   // Bütçe seçimi
@@ -97,10 +133,18 @@ function buildPromptContext(fields: FlatFields): string {
   const get = (k: string) => fields[k]?.trim() ?? "";
   const lines: string[] = [];
 
-  const is = get("Field6");
-  const hedef = get("Field8");
-  const engel = get("Field9");
-  const suredir = get("Field11");
+  const is =
+    get("Field6") ||
+    fieldByKeysOrHints(fields, [], [/tam olarak ne iş/, /ne is yapiyorsun/, /iş yapıyorsun/, /meslek/]);
+  const hedef =
+    get("Field8") ||
+    fieldByKeysOrHints(fields, [], [/12 hafta/, /hangi hedefe ulaşmak/, /hangi konuda destek/, /hedefin nedir/]);
+  const engel =
+    get("Field9") ||
+    fieldByKeysOrHints(fields, [], [/en büyük engel/, /zorlaştı?ran/, /aşamadığın/, /neden başaramad/]);
+  const suredir =
+    get("Field11") ||
+    fieldByKeysOrHints(fields, [], [/ne zamandır/, /ne kadar süredir/, /sorunu ne zamandır/, /since when/]);
   const ciro = Object.values(fields).find((v) => /^Aylık/i.test(v ?? "")) ?? "";
   const butce = Object.values(fields).find((v) => /^(3000|6000|9000)\s*Euro$/i.test(v ?? "")) ?? "";
 
