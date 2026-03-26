@@ -10,6 +10,11 @@ export type AiLeadAnalysis = {
   nextStepHint: string;
 };
 
+function trunc(s: string, max: number): string {
+  const t = s.trim();
+  return t.length <= max ? t : t.slice(0, max).trimEnd() + "…";
+}
+
 function heuristicAnalysis(text: string, fields?: FlatFields): AiLeadAnalysis {
   const safe = typeof text === "string" ? text : "";
   const lower = safe.toLowerCase();
@@ -33,7 +38,7 @@ function heuristicAnalysis(text: string, fields?: FlatFields): AiLeadAnalysis {
   // Aciliyet / motivasyon
   if (/acil|hemen|bu hafta|asap|artık|bıktım|sıkıldım/i.test(lower)) intent += 15;
   if (/kararsız|belki|sonra|düşüneyim|emin değil/i.test(lower)) intent -= 20;
-  if (/5 yıldan fazla|3.*5 yıl/i.test(lower)) { intent += 5; qual += 5; }
+  if (/5 yıldan fazla|3.*5 yıl|yıllardır/i.test(lower)) { intent += 5; qual += 5; }
 
   // Yüksek bilet sinyalleri
   if (/9000|premium|vip|hızlı/i.test(lower)) { budgetTier = Math.max(budgetTier, 3); intent += 10; }
@@ -41,33 +46,32 @@ function heuristicAnalysis(text: string, fields?: FlatFields): AiLeadAnalysis {
   intent = Math.max(0, Math.min(100, intent));
   qual = Math.max(0, Math.min(100, qual));
 
-  // Anlamlı özet üret
+  // Özet: 4 kritik field'dan parçaları birleştir
   const parcalar: string[] = [];
 
-  // Meslek
-  const meslek = fields?.["Field7"]?.trim();
-  if (meslek && meslek.length > 2) parcalar.push(meslek);
+  // Field6: Tam olarak ne iş yapıyorsun?
+  const is = fields?.["Field6"]?.trim();
+  if (is && is.length > 2) parcalar.push(trunc(is, 45));
 
-  // Bütçe
-  if (butceMatch) parcalar.push(`${butceMatch[1]}€ bütçe seçti`);
+  // Field8: 12 haftalık hedef
+  const hedef = fields?.["Field8"]?.trim();
+  if (hedef && hedef.length > 2) parcalar.push(`Hedef: ${trunc(hedef, 55)}`);
 
-  // Ciro
-  if (/100\.000.*fazla/i.test(safe)) parcalar.push("100K€+ ciro");
-  else if (/50\.000.*100\.000/i.test(safe)) parcalar.push("50-100K€ ciro");
-  else if (/30\.000.*50\.000/i.test(safe)) parcalar.push("30-50K€ ciro");
-  else if (/10\.000.*30\.000/i.test(safe)) parcalar.push("10-30K€ ciro");
-  else if (/3\.000.*10\.000/i.test(safe)) parcalar.push("3-10K€ ciro");
-  else if (/3\.000.*az/i.test(safe)) parcalar.push("3K€ altı ciro");
+  // Field9: En büyük engel
+  const engel = fields?.["Field9"]?.trim();
+  if (engel && engel.length > 2) parcalar.push(`Engel: ${trunc(engel, 55)}`);
 
-  // Motivasyon sinyali
-  if (/acil|hemen|bu hafta|artık/i.test(lower)) parcalar.push("acil istiyor");
-  else if (/kararsız|sonra|düşüneyim/i.test(lower)) parcalar.push("kararsız");
-  else if (intent >= 65) parcalar.push("ciddi niyet");
-  else if (intent < 40) parcalar.push("motivasyon zayıf");
+  // Field11: Ne zamandır
+  const suredir = fields?.["Field11"]?.trim();
+  if (suredir && suredir.length > 0) parcalar.push(`${suredir} zamandır`);
 
-  const summary = parcalar.length > 0
-    ? parcalar.join(", ")
-    : safe.length < 50
+  // Bütçe seçimi
+  if (butceMatch) parcalar.push(`${butceMatch[1]}€ bütçe`);
+
+  const summary =
+    parcalar.length > 0
+      ? parcalar.join(" • ")
+      : safe.length < 50
       ? "Çok kısa başvuru — telefonla teyit et"
       : "Standart başvuru — görüşmede değerlendir";
 
@@ -89,6 +93,34 @@ function heuristicAnalysis(text: string, fields?: FlatFields): AiLeadAnalysis {
   };
 }
 
+function buildPromptContext(fields: FlatFields): string {
+  const get = (k: string) => fields[k]?.trim() ?? "";
+  const lines: string[] = [];
+
+  const is = get("Field6");
+  const hedef = get("Field8");
+  const engel = get("Field9");
+  const suredir = get("Field11");
+  const ciro = Object.values(fields).find((v) => /^Aylık/i.test(v ?? "")) ?? "";
+  const butce = Object.values(fields).find((v) => /^(3000|6000|9000)\s*Euro$/i.test(v ?? "")) ?? "";
+
+  if (is) lines.push(`İş / Meslek: ${is}`);
+  if (hedef) lines.push(`12 haftalık hedef: ${hedef}`);
+  if (engel) lines.push(`En büyük engel: ${engel}`);
+  if (suredir) lines.push(`Sorunu ne zamandır yaşıyor: ${suredir}`);
+  if (ciro) lines.push(`Mevcut ciro: ${ciro}`);
+  if (butce) lines.push(`Seçilen bütçe paketi: ${butce}`);
+
+  // Diğer alanları da ekle (bağlam için)
+  const known = new Set(["Field6", "Field8", "Field9", "Field11"]);
+  for (const [k, v] of Object.entries(fields)) {
+    if (known.has(k) || !v?.trim()) continue;
+    if (/^Field\d+$/i.test(k)) lines.push(`${k}: ${v}`);
+  }
+
+  return lines.join("\n");
+}
+
 export async function analyzeLeadFromFields(fields: FlatFields): Promise<AiLeadAnalysis> {
   const narrative = fieldsToNarrative(fields);
   const apiKey = process.env.OPENAI_API_KEY;
@@ -98,6 +130,8 @@ export async function analyzeLeadFromFields(fields: FlatFields): Promise<AiLeadA
   }
 
   try {
+    const context = buildPromptContext(fields);
+
     const res = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -106,16 +140,29 @@ export async function analyzeLeadFromFields(fields: FlatFields): Promise<AiLeadA
       },
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL ?? "gpt-4o-mini",
-        temperature: 0.4,
+        temperature: 0.3,
         messages: [
           {
             role: "system",
             content: `Sen yüksek fiyatlı (3000€+) koçluk/danışmanlık satışlarında uzman bir closer'sın.
-JSON döndür. Alanlar: summary (kısa Türkçe), budgetAnalysis (Türkçe), intentScore (0-100), qualificationScore (0-100), budgetTier (0-4), recommendedAngle (Türkçe satış açısı), nextStepHint (Türkçe sonraki adım).`,
+Aşağıdaki başvuru formunu analiz et. En önemli 4 alan şunlar:
+- İş / Meslek: adayın ne iş yaptığı
+- 12 haftalık hedef: neyi başarmak istiyor
+- En büyük engel: şimdiye kadar neden başaramadı
+- Ne zamandır yaşıyor: sorunun süresi
+
+JSON döndür. Alanlar:
+- summary: adayın işini, hedefini, engelini ve süreyi 1-2 doğal Türkçe cümleyle özetle. Jenerik kelimeler kullanma, adayın kendi cümlelerinden çıkan somut detayları yaz.
+- budgetAnalysis: bütçe durumu Türkçe 1 cümle
+- intentScore: 0-100 niyet skoru
+- qualificationScore: 0-100 uygunluk skoru
+- budgetTier: 0-4 bütçe seviyesi
+- recommendedAngle: Türkçe satış açısı önerisi
+- nextStepHint: Türkçe sonraki adım`,
           },
           {
             role: "user",
-            content: `Wufoo başvuru alanları:\n${narrative}`,
+            content: context,
           },
         ],
         response_format: { type: "json_object" },
