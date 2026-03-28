@@ -3,6 +3,7 @@ import Script from "next/script";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Shell } from "@/components/shell";
+import { ClerkProvider } from "@clerk/nextjs";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -23,19 +24,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="tr"
-      className={`${inter.variable} h-full antialiased`}
-      suppressHydrationWarning
-    >
-      <body className={`${inter.className} flex min-h-full flex-col`}>
-        <Script
-          id="closer-theme-init"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{ __html: themeInit }}
-        />
-        <Shell>{children}</Shell>
-      </body>
-    </html>
+    <ClerkProvider>
+      <html
+        lang="tr"
+        className={`${inter.variable} h-full antialiased`}
+        suppressHydrationWarning
+      >
+        <body className={`${inter.className} flex min-h-full flex-col`}>
+          <Script
+            id="closer-theme-init"
+            strategy="beforeInteractive"
+            dangerouslySetInnerHTML={{ __html: themeInit }}
+          />
+          <Shell>{children}</Shell>
+        </body>
+      </html>
+    </ClerkProvider>
   );
 }
