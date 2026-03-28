@@ -98,7 +98,7 @@ export function LeadDetailHero({
       </div>
 
       {/* Stats section */}
-      <div className="mt-8 bg-[var(--crm-surface-high,#2a2a2c)]/40 rounded-2xl p-6 border border-white/5">
+      <div className="mt-8 bg-[var(--crm-surface-high,#e4e9ed)]/40 rounded-2xl p-6 border border-black/[0.07] dark:border-white/5">
         <div className="flex items-center gap-2 mb-3 text-[var(--apple-blue)]">
           <span className="material-symbols-outlined text-lg" style={{fontVariationSettings: "'FILL' 1"}}>auto_awesome</span>
           <span className="text-xs font-bold tracking-widest uppercase">AI Özeti</span>
@@ -130,7 +130,7 @@ export function LeadDetailHero({
               ŞİMDİ ARA
             </a>
           )}
-          <Link href={`/leads/${leadId}/quali`} className="flex items-center gap-2 bg-[var(--crm-surface-highest,#353437)] text-[var(--foreground)] font-bold py-4 px-6 rounded-2xl border border-white/5 hover:bg-[var(--crm-surface-high,#2a2a2c)] transition-all">
+          <Link href={`/leads/${leadId}/quali`} className="flex items-center gap-2 bg-[var(--crm-surface-highest,#dee3e7)] text-[var(--foreground)] font-bold py-4 px-6 rounded-2xl border border-black/[0.07] dark:border-white/5 hover:bg-[var(--crm-surface-high,#e4e9ed)] transition-all">
             <span className="material-symbols-outlined text-[18px]">assignment</span>
             Kalifikasyon akışı
           </Link>

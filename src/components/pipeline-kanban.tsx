@@ -117,7 +117,7 @@ export function PipelineKanban({
                       e.dataTransfer.setData("currentStage", col.stage);
                       e.dataTransfer.effectAllowed = "move";
                     }}
-                    className={`group relative glass border border-white/5 rounded-2xl p-5 cursor-grab active:cursor-grabbing transition-all ${
+                    className={`group relative glass border border-black/[0.07] dark:border-white/5 rounded-2xl p-5 cursor-grab active:cursor-grabbing transition-all ${
                       isBlacklistCol
                         ? "opacity-50 grayscale hover:grayscale-0 hover:opacity-100 transition-all duration-500"
                         : isHot
@@ -155,7 +155,7 @@ export function PipelineKanban({
                       className="block"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <p className="text-white font-bold text-lg mb-1 leading-tight truncate">
+                      <p className="text-[var(--foreground)] font-bold text-lg mb-1 leading-tight truncate">
                         {lead.name ?? lead.email ?? lead.phone ?? "İsimsiz"}
                       </p>
                       <div className="space-y-0.5 text-[var(--muted)] text-xs">

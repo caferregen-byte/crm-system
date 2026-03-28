@@ -31,10 +31,10 @@ export function TopBarStats() {
   if (!stats) return null;
 
   return (
-    <div className="hidden lg:flex items-center gap-3 bg-[var(--crm-surface-low,#1b1b1d)] px-4 py-1.5 rounded-full border border-white/[0.06]">
+    <div className="hidden lg:flex items-center gap-3 bg-[var(--crm-surface-low,#eff4f8)] px-4 py-1.5 rounded-full border border-black/[0.07] dark:border-white/[0.06]">
       <Link
         href="/"
-        className="flex items-center gap-1.5 transition-colors hover:text-white"
+        className="flex items-center gap-1.5 transition-colors hover:text-[var(--foreground)]"
       >
         <span className="material-symbols-outlined text-[16px] text-[var(--apple-blue)]">
           call
@@ -43,10 +43,10 @@ export function TopBarStats() {
           {stats.todayCalls} arama
         </span>
       </Link>
-      <div className="w-px h-3 bg-white/10" />
+      <div className="w-px h-3 bg-black/10 dark:bg-white/10" />
       <Link
         href="/leads?filter=due"
-        className="flex items-center gap-1.5 transition-colors hover:text-white"
+        className="flex items-center gap-1.5 transition-colors hover:text-[var(--foreground)]"
       >
         <span className="material-symbols-outlined text-[16px] text-[var(--apple-orange)]">
           task_alt

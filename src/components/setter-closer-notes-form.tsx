@@ -34,7 +34,7 @@ export function SetterCloserNotesForm({
   return (
     <div className="space-y-4">
       {/* Setter Notes */}
-      <div className="bg-[var(--crm-surface-low,#1b1b1d)] rounded-[2rem] p-6 border border-white/5">
+      <div className="bg-[var(--crm-surface-low,#eff4f8)] rounded-[2rem] p-6 border border-black/[0.07] dark:border-white/5">
         <div className="flex items-center gap-2 mb-4">
           <span className="material-symbols-outlined text-[var(--apple-orange)]">person_search</span>
           <span className="text-xs font-black tracking-widest text-[var(--muted)] uppercase">Setter Notları</span>
@@ -49,7 +49,7 @@ export function SetterCloserNotesForm({
       </div>
 
       {/* Closer Notes */}
-      <div className="bg-[var(--crm-surface-low,#1b1b1d)] rounded-[2rem] p-6 border border-white/5">
+      <div className="bg-[var(--crm-surface-low,#eff4f8)] rounded-[2rem] p-6 border border-black/[0.07] dark:border-white/5">
         <div className="flex items-center gap-2 mb-4">
           <span className="material-symbols-outlined text-[var(--apple-green)]">handshake</span>
           <span className="text-xs font-black tracking-widest text-[var(--muted)] uppercase">Closer Notları</span>

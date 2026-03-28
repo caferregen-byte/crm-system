@@ -119,7 +119,7 @@ export default async function LeadsPage({ searchParams }: Props) {
           <p className="text-[var(--muted)] font-medium">Pipeline akışındaki güncel müşteri adayları</p>
         </div>
         {/* Legend */}
-        <div className="flex items-center gap-6 bg-[var(--crm-surface-low,#1b1b1d)] px-6 py-3 rounded-2xl border border-white/[0.06]">
+        <div className="flex items-center gap-6 bg-[var(--crm-surface-low,#eff4f8)] px-6 py-3 rounded-2xl border border-black/[0.07] dark:border-white/[0.06]">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[var(--apple-green)] shadow-[0_0_8px_rgba(71,226,102,0.4)]" />
             <span className="text-xs font-bold tracking-widest text-[var(--muted)] uppercase">70+ Sıcak</span>

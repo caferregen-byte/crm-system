@@ -118,7 +118,7 @@ export function LeadActionsPanel({
             ŞİMDİ ARA
           </a>
         )}
-        <button type="button" className="flex items-center justify-center gap-3 w-full bg-[var(--crm-surface-highest,#353437)] text-[var(--foreground)] font-bold py-4 rounded-2xl border border-white/5 hover:bg-[var(--crm-surface-high,#2a2a2c)] transition-all">
+        <button type="button" className="flex items-center justify-center gap-3 w-full bg-[var(--crm-surface-highest,#dee3e7)] text-[var(--foreground)] font-bold py-4 rounded-2xl border border-black/[0.07] dark:border-white/5 hover:bg-[var(--crm-surface-high,#e4e9ed)] transition-all">
           <span className="material-symbols-outlined">chat</span>
           MESAJ AT
         </button>
@@ -163,7 +163,7 @@ export function LeadActionsPanel({
       </div>
 
       <textarea
-        className="w-full rounded-xl border border-white/5 bg-[var(--crm-surface-low,#1b1b1d)] p-3 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-2 focus:ring-[var(--apple-blue)]/20"
+        className="w-full rounded-xl border border-black/[0.08] dark:border-white/5 bg-[var(--crm-surface-low,#eff4f8)] p-3 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-2 focus:ring-[var(--apple-blue)]/20"
         rows={2}
         placeholder="İsteğe bağlı not — aksiyonlara eklenir"
         value={note}
