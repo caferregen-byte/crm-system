@@ -21,20 +21,26 @@
 }
 
 html.dark {
-  --apple-bg: #000000;
-  --apple-surface: #1c1c1e;
-  --apple-border: #3a3a3c;
-  --apple-blue: #0a84ff;
-  --apple-green: #30d158;
-  --apple-orange: #ff9f0a;
-  --apple-red: #ff453a;
-  --foreground: #f5f5f7;
-  --muted: #98989d;
+  --apple-bg: #131315;
+  --apple-surface: #1f1f21;
+  --apple-border: #414754;
+  --apple-blue: #aac7ff;
+  --apple-green: #47e266;
+  --apple-orange: #ffb868;
+  --apple-red: #ffb4ab;
+  --foreground: #e4e2e4;
+  --muted: #c0c6d6;
   --background: var(--apple-bg);
   --card: var(--apple-surface);
-  /* Derinlik: kart sayfadan ayrışır */
-  --apple-shadow: 0 4px 24px rgba(0, 0, 0, 0.45), 0 0 0 0.5px rgba(255, 255, 255, 0.06);
-  --apple-ring: rgba(10, 132, 255, 0.45);
+  --apple-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+  --apple-ring: rgba(170, 199, 255, 0.35);
+  /* Yeni dark tokenlar */
+  --crm-surface-low: #1b1b1d;
+  --crm-surface-high: #2a2a2c;
+  --crm-surface-highest: #353437;
+  --crm-primary-container: #3e90ff;
+  --crm-on-primary: #003064;
+  --crm-secondary-container: #09bf49;
 }
 
 @theme inline {
@@ -63,6 +69,36 @@ body {
   font-size: 15px;
   line-height: 1.5;
   letter-spacing: -0.011em;
+}
+
+html.dark body {
+  background-image:
+    radial-gradient(at 0% 0%, rgba(170, 199, 255, 0.05) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(71, 226, 102, 0.03) 0px, transparent 50%);
+}
+
+/* Glass efekt — dark modda */
+.glass {
+  background: rgba(53, 52, 55, 0.4);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+/* Material Symbols */
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  user-select: none;
 }
 
 a,

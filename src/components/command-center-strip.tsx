@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { CalendarClock, AlertTriangle } from "lucide-react";
 
 type Props = {
   dueToday: number;
@@ -8,66 +7,66 @@ type Props = {
 
 export function CommandCenterStrip({ dueToday, overdue }: Props) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-4 sm:grid-cols-2">
+      {/* Bugün yapılacaklar */}
       <Link
         href="/leads?filter=today"
-        className="apple-card apple-card--interactive flex items-center justify-between gap-4 ring-1 ring-[var(--apple-border)]"
+        className="flex items-center justify-between p-6 rounded-2xl transition-transform active:scale-[0.98] shadow-lg group
+          bg-gradient-to-r from-[var(--apple-blue)] to-[var(--crm-primary-container,#3e90ff)]
+          dark:shadow-[var(--apple-blue)]/10"
       >
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--apple-blue)]/12">
-            <CalendarClock className="h-5 w-5 text-[var(--apple-blue)]" />
+        <div className="flex items-center gap-4">
+          <div className="bg-white/20 p-3 rounded-xl">
+            <span className="material-symbols-outlined text-white font-bold">
+              calendar_today
+            </span>
           </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
+          <div className="text-left">
+            <span className="block text-[11px] font-bold uppercase tracking-widest text-white/70">
+              AKSİYON GEREKLİ
+            </span>
+            <span className="text-lg font-extrabold tracking-tight text-white">
               Bugün yapılacaklar
-            </p>
-            <p className="mt-0.5 text-[15px] font-semibold text-[var(--foreground)]">
-              Takip / arama bugün
-            </p>
+            </span>
+            <span className="block text-2xl font-black text-white tabular-nums">
+              {dueToday}
+            </span>
           </div>
         </div>
-        <span className="text-3xl font-semibold tabular-nums text-[var(--foreground)]">
-          {dueToday}
+        <span className="material-symbols-outlined text-3xl text-white/80 group-hover:translate-x-1 transition-transform">
+          chevron_right
         </span>
       </Link>
 
+      {/* Geciken takipler */}
       <Link
         href="/leads?filter=overdue"
-        className={`apple-card apple-card--interactive flex items-center justify-between gap-4 ring-2 ${
+        className={`flex items-center justify-between p-6 rounded-2xl transition-transform active:scale-[0.98] shadow-lg group ${
           overdue > 0
-            ? "ring-[var(--apple-red)]/50 bg-[var(--apple-red)]/[0.06]"
-            : "ring-[var(--apple-border)]"
+            ? "bg-[var(--apple-red)] dark:shadow-[var(--apple-red)]/10"
+            : "bg-[var(--apple-surface)] border border-[var(--apple-border)]"
         }`}
       >
-        <div className="flex items-center gap-3">
-          <div
-            className={`flex h-11 w-11 items-center justify-center rounded-2xl ${
-              overdue > 0 ? "bg-[var(--apple-red)]/15" : "bg-black/[0.04] dark:bg-white/[0.06]"
-            }`}
-          >
-            <AlertTriangle
-              className={`h-5 w-5 ${overdue > 0 ? "text-[var(--apple-red)]" : "text-[var(--muted)]"}`}
-            />
+        <div className="flex items-center gap-4">
+          <div className="bg-white/20 p-3 rounded-xl">
+            <span className="material-symbols-outlined font-bold text-white">
+              notification_important
+            </span>
           </div>
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
-              Geciken follow-up
-            </p>
-            <p
-              className={`mt-0.5 text-[15px] font-semibold ${
-                overdue > 0 ? "text-[var(--apple-red)]" : "text-[var(--foreground)]"
-              }`}
-            >
-              Tarihi geçmiş
-            </p>
+          <div className="text-left">
+            <span className={`block text-[11px] font-bold uppercase tracking-widest ${overdue > 0 ? "text-white/70" : "text-[var(--muted)]"}`}>
+              KRİTİK GECİKME
+            </span>
+            <span className={`text-lg font-extrabold tracking-tight ${overdue > 0 ? "text-white" : "text-[var(--foreground)]"}`}>
+              Geciken Takipler
+            </span>
+            <span className={`block text-2xl font-black tabular-nums ${overdue > 0 ? "text-white" : "text-[var(--foreground)]"}`}>
+              {overdue}
+            </span>
           </div>
         </div>
-        <span
-          className={`text-3xl font-semibold tabular-nums ${
-            overdue > 0 ? "text-[var(--apple-red)]" : "text-[var(--foreground)]"
-          }`}
-        >
-          {overdue}
+        <span className={`material-symbols-outlined text-3xl group-hover:translate-x-1 transition-transform ${overdue > 0 ? "text-white/80" : "text-[var(--muted)]"}`}>
+          chevron_right
         </span>
       </Link>
     </div>

@@ -14,7 +14,7 @@ const inter = Inter({
 const themeInit = `(function(){try{var k='closer-theme',v=localStorage.getItem(k);var d=v==='dark'?true:v==='light'?false:window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);}catch(e){}})();`;
 
 export const metadata: Metadata = {
-  title: "Closer",
+  title: "SatışMakinesi",
   description: "Lead yönetimi",
 };
 
@@ -30,6 +30,12 @@ export default function RootLayout({
         className={`${inter.variable} h-full antialiased`}
         suppressHydrationWarning
       >
+        <head>
+          <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+          />
+        </head>
         <body className={`${inter.className} flex min-h-full flex-col`}>
           <Script
             id="closer-theme-init"

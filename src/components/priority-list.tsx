@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import type { PrioritiesPayload } from "@/lib/priorities-data";
 
 type Lead = {
@@ -43,32 +42,74 @@ const EMPTY_PRIORITIES: Priorities = {
   recallables: [],
 };
 
-const sections: { key: keyof Priorities; title: string; action: string }[] = [
-  { key: "newLeads", title: "Yeni", action: "Aç" },
-  { key: "zoomToday", title: "Bugün Zoom", action: "Aç" },
-  { key: "zoomThisWeek", title: "Bu hafta", action: "Aç" },
-  { key: "followUp", title: "Zoom sonrası", action: "Aç" },
-  { key: "waiting", title: "Bekleyen", action: "Aç" },
-  { key: "greens", title: "Yeşil", action: "Aç" },
-  { key: "unreachables", title: "Ulaşılamayan", action: "Aç" },
-  { key: "yellows", title: "Sarı", action: "Aç" },
-  { key: "recallables", title: "Tekrar ara", action: "Aç" },
+const sections: {
+  key: keyof Priorities;
+  title: string;
+  action: string;
+  icon: string;
+}[] = [
+  { key: "newLeads", title: "Yeni", action: "Aç", icon: "person_add" },
+  { key: "zoomToday", title: "Bugün Zoom", action: "Aç", icon: "videocam" },
+  { key: "zoomThisWeek", title: "Bu hafta", action: "Aç", icon: "event" },
+  { key: "followUp", title: "Zoom sonrası", action: "Aç", icon: "phone_forwarded" },
+  { key: "waiting", title: "Bekleyen", action: "Aç", icon: "hourglass_empty" },
+  { key: "greens", title: "Yeşil", action: "Aç", icon: "check_circle" },
+  { key: "unreachables", title: "Ulaşılamayan", action: "Aç", icon: "phone_disabled" },
+  { key: "yellows", title: "Sarı", action: "Aç", icon: "warning" },
+  { key: "recallables", title: "Tekrar ara", action: "Aç", icon: "refresh" },
 ];
 
-const cardClass = "apple-card";
+function Initials({ name }: { name: string }) {
+  const parts = name.trim().split(" ");
+  const letters =
+    parts.length >= 2
+      ? (parts[0][0] ?? "") + (parts[parts.length - 1][0] ?? "")
+      : name.slice(0, 2);
+  return (
+    <div className="w-11 h-11 rounded-xl flex items-center justify-center text-sm font-black text-white shrink-0 bg-gradient-to-br from-[var(--apple-blue)]/80 to-[var(--crm-primary-container,#3e90ff)]/60">
+      {letters.toUpperCase()}
+    </div>
+  );
+}
+
+function intentDot(score: number | null) {
+  if (score == null) return "bg-[var(--apple-border)]";
+  if (score >= 70) return "bg-[var(--apple-green)]";
+  if (score >= 40) return "bg-[var(--apple-orange)]";
+  return "bg-[var(--apple-red)]";
+}
 
 function LeadRow({ lead, action }: { lead: Lead; action: string }) {
   const name = lead.name ?? lead.email ?? lead.phone ?? "İsimsiz";
   return (
     <Link
       href={`/leads/${lead.id}`}
-      className="flex items-center justify-between gap-4 rounded-xl px-2 py-2.5 transition hover:bg-black/[0.03] active:scale-[0.99] dark:hover:bg-white/[0.04]"
+      className="flex items-center justify-between gap-4 p-4 rounded-xl transition-all hover:bg-white/[0.04] active:scale-[0.99] group"
     >
-      <span className="truncate text-[15px] text-[var(--foreground)]">{name}</span>
-      <span className="flex shrink-0 items-center gap-0.5 text-[13px] text-[var(--muted)]">
-        {action}
-        <ChevronRight className="h-4 w-4 opacity-60" />
-      </span>
+      <div className="flex items-center gap-4 min-w-0">
+        <div className="relative shrink-0">
+          <Initials name={name} />
+          <div
+            className={`absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[var(--apple-surface)] ${intentDot(lead.intentScore)}`}
+          />
+        </div>
+        <div className="min-w-0">
+          <p className="font-bold text-[var(--foreground)] truncate">{name}</p>
+          {lead.intentScore != null && (
+            <p className="text-xs text-[var(--muted)] flex items-center gap-1 mt-0.5">
+              <span className="material-symbols-outlined text-[13px]">insights</span>
+              Skor: {lead.intentScore}
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="flex items-center gap-3 shrink-0">
+        <button className="bg-[var(--crm-surface-highest,var(--apple-border))]/40 p-2 rounded-xl hover:bg-[var(--apple-blue)]/20 hover:text-[var(--apple-blue)] transition-all">
+          <span className="material-symbols-outlined text-[18px]">
+            {action === "Aç" ? "phone_forwarded" : "chevron_right"}
+          </span>
+        </button>
+      </div>
     </Link>
   );
 }
@@ -119,7 +160,6 @@ export function PriorityList({ initialData }: { initialData?: PrioritiesPayload 
 
   useEffect(() => {
     if (initialData) return;
-
     async function fetchPriorities() {
       try {
         const ctrl = new AbortController();
@@ -152,35 +192,55 @@ export function PriorityList({ initialData }: { initialData?: PrioritiesPayload 
 
   if (!data) return null;
 
+  const allEmpty = sections.every(({ key }) => (data[key] ?? []).length === 0);
+  if (allEmpty) return null;
+
   return (
-    <section className="space-y-5">
-      <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
-        Öncelik
-      </h2>
-      <div className="space-y-3">
-        {sections.map(({ key, title, action }) => {
+    <section className="space-y-6">
+      <div className="flex justify-between items-center">
+        <h2 className="text-xl font-bold tracking-tight text-[var(--foreground)]">
+          Öncelikli Leadler
+        </h2>
+        <Link
+          href="/leads"
+          className="text-[var(--apple-blue)] text-sm font-bold hover:underline"
+        >
+          Tümünü Gör
+        </Link>
+      </div>
+      <div className="space-y-4">
+        {sections.map(({ key, title, action, icon }) => {
           const leads = data[key] ?? [];
           if (leads.length === 0) return null;
 
           return (
-            <div key={key} className={cardClass}>
-              <div className="mb-2 flex items-baseline justify-between gap-2 px-2">
-                <h3 className="text-[15px] font-medium text-[var(--foreground)]">{title}</h3>
-                <span className="text-xs tabular-nums text-[var(--muted)]">{leads.length}</span>
+            <div
+              key={key}
+              className="glass border border-white/5 rounded-2xl overflow-hidden dark:glass bg-[var(--apple-surface)]"
+            >
+              <div className="flex items-center justify-between px-5 py-3 border-b border-white/[0.06]">
+                <div className="flex items-center gap-2">
+                  <span className="material-symbols-outlined text-[18px] text-[var(--apple-blue)]">
+                    {icon}
+                  </span>
+                  <h3 className="text-sm font-bold text-[var(--foreground)]">{title}</h3>
+                </div>
+                <span className="text-xs font-bold text-[var(--muted)] bg-[var(--crm-surface-highest,var(--apple-border))]/30 px-2 py-0.5 rounded-full">
+                  {leads.length}
+                </span>
               </div>
-              <ul className="divide-y divide-[var(--apple-border)]">
-                {leads.slice(0, 8).map((lead) => (
-                  <li key={lead.id}>
-                    <LeadRow lead={lead} action={action} />
-                  </li>
+              <div className="divide-y divide-white/[0.04]">
+                {leads.slice(0, 5).map((lead) => (
+                  <LeadRow key={lead.id} lead={lead} action={action} />
                 ))}
-              </ul>
-              {leads.length > 8 && (
+              </div>
+              {leads.length > 5 && (
                 <Link
                   href="/leads"
-                  className="mt-2 block py-2 text-center text-[13px] text-[var(--apple-blue)] hover:underline"
+                  className="flex items-center justify-center gap-1 py-3 text-[13px] text-[var(--apple-blue)] hover:underline border-t border-white/[0.06]"
                 >
-                  +{leads.length - 8} daha
+                  +{leads.length - 5} daha
+                  <span className="material-symbols-outlined text-[16px]">expand_more</span>
                 </Link>
               )}
             </div>

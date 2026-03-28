@@ -31,21 +31,29 @@ export function TopBarStats() {
   if (!stats) return null;
 
   return (
-    <div className="flex items-center gap-1 text-[12px] tabular-nums text-[var(--muted)] sm:text-[13px]">
+    <div className="hidden lg:flex items-center gap-3 bg-[var(--crm-surface-low,#1b1b1d)] px-4 py-1.5 rounded-full border border-white/[0.06]">
       <Link
         href="/"
-        className="transition hover:text-[var(--apple-blue)] hover:scale-[1.02] active:scale-[0.98]"
+        className="flex items-center gap-1.5 transition-colors hover:text-white"
       >
-        {stats.todayCalls} arama
+        <span className="material-symbols-outlined text-[16px] text-[var(--apple-blue)]">
+          call
+        </span>
+        <span className="text-xs font-medium text-[var(--muted)]">
+          {stats.todayCalls} arama
+        </span>
       </Link>
-      <span className="text-[var(--apple-border)]" aria-hidden>
-        ·
-      </span>
+      <div className="w-px h-3 bg-white/10" />
       <Link
         href="/leads?filter=due"
-        className="transition hover:text-[var(--apple-blue)] hover:scale-[1.02] active:scale-[0.98]"
+        className="flex items-center gap-1.5 transition-colors hover:text-white"
       >
-        {stats.todayTasks} görev
+        <span className="material-symbols-outlined text-[16px] text-[var(--apple-orange)]">
+          task_alt
+        </span>
+        <span className="text-xs font-medium text-[var(--muted)]">
+          {stats.todayTasks} görev
+        </span>
       </Link>
     </div>
   );
