@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Phone, ExternalLink } from "lucide-react";
 
 type Lead = {
   id: string;
@@ -22,9 +21,6 @@ type Lead = {
 
 type Column = { stage: string; title: string; color: string };
 
-const columnShell =
-  "rounded-2xl border border-[var(--apple-border)] bg-[var(--apple-bg)] shadow-[var(--apple-shadow)]";
-
 function fmtShort(d: Date | string | null | undefined) {
   if (d == null) return "—";
   const x = typeof d === "string" ? new Date(d) : d;
@@ -34,6 +30,15 @@ function fmtShort(d: Date | string | null | undefined) {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+function columnDotColor(stage: string): string {
+  const s = stage.toUpperCase();
+  if (s === "BLACKLIST") return "bg-[var(--apple-red)]";
+  if (s === "INCOMPLETE") return "bg-[var(--apple-orange)]";
+  if (s === "COMPLETE" || s === "QUALIFIED" || s === "ZOOM_DONE" || s === "WON")
+    return "bg-[var(--apple-green)]";
+  return "bg-[var(--apple-blue)]";
 }
 
 export function PipelineKanban({
@@ -72,116 +77,154 @@ export function PipelineKanban({
   }
 
   return (
-    <div className="flex gap-4 overflow-x-auto pb-4">
+    <div className="flex gap-6 overflow-x-auto pb-6 -mx-4 px-4 [scrollbar-width:thin] [scrollbar-color:var(--apple-border)_transparent]">
       {columns.map((col) => {
         const leads = leadsByStage[col.stage] ?? [];
-        const hasHot = leads.some(
-          (l) => l.intentScore != null && l.intentScore >= 70
-        );
-        const hasCold = leads.some(
-          (l) => l.intentScore != null && l.intentScore < 40
-        );
+        const isBlacklistCol = col.stage.toUpperCase() === "BLACKLIST";
 
         return (
           <div
             key={col.stage}
-            className={`min-w-[280px] max-w-[280px] flex-shrink-0 p-4 transition hover:shadow-lg ${columnShell} ${
-              hasHot
-                ? "shadow-[0_0_24px_-4px_rgba(255,159,10,0.35)]"
-                : hasCold
-                  ? "opacity-[0.92]"
-                  : ""
-            }`}
+            className="flex-shrink-0 w-80 snap-start"
             onDrop={(e) => handleDrop(e, col.stage === "INCOMPLETE" ? "NEW_LEAD" : col.stage)}
             onDragOver={handleDragOver}
           >
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-[13px] font-medium text-[var(--foreground)]">{col.title}</h3>
-              <span className="tabular-nums text-xs text-[var(--muted)]">{leads.length}</span>
+            {/* Column header */}
+            <div className="mb-4 flex items-center justify-between px-1">
+              <div className="flex items-center gap-2">
+                <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${columnDotColor(col.stage)}`} />
+                <h3 className="text-[11px] font-black uppercase tracking-[0.15em] text-[var(--foreground)]">
+                  {col.title}
+                </h3>
+              </div>
+              <span className="text-[10px] font-bold text-[var(--muted)] bg-[var(--crm-surface-highest,#353437)] px-2 py-0.5 rounded-full tabular-nums">
+                {leads.length}
+              </span>
             </div>
-            <ul className="space-y-2">
-              {leads.map((lead) => (
-                <li
-                  key={lead.id}
-                  draggable
-                  onDragStart={(e) => {
-                    e.dataTransfer.setData("leadId", lead.id);
-                    e.dataTransfer.setData("currentStage", col.stage);
-                    e.dataTransfer.effectAllowed = "move";
-                  }}
-                  className={`group relative cursor-grab rounded-xl border bg-[var(--apple-surface)] p-3 shadow-[var(--apple-shadow)] transition hover:scale-[1.02] hover:shadow-md active:cursor-grabbing active:scale-[0.99] dark:shadow-[0_4px_20px_rgba(0,0,0,0.35)] ${
-                    lead.intentScore != null && lead.intentScore >= 70
-                      ? "border-[var(--apple-orange)]/50 shadow-[0_0_20px_-6px_rgba(255,159,10,0.45)]"
-                      : lead.intentScore != null && lead.intentScore < 40
-                        ? "border-[var(--apple-border)] opacity-90"
-                        : "border-[var(--apple-border)]"
-                  }`}
-                >
-                  <Link
-                    href={`/leads/${lead.id}`}
-                    className="block"
-                    onClick={(e) => e.stopPropagation()}
+
+            {/* Cards */}
+            <ul className="space-y-3">
+              {leads.map((lead) => {
+                const isHot = lead.intentScore != null && lead.intentScore >= 70;
+                const isCold = lead.intentScore != null && lead.intentScore < 40;
+
+                return (
+                  <li
+                    key={lead.id}
+                    draggable
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData("leadId", lead.id);
+                      e.dataTransfer.setData("currentStage", col.stage);
+                      e.dataTransfer.effectAllowed = "move";
+                    }}
+                    className={`group relative glass border border-white/5 rounded-2xl p-5 cursor-grab active:cursor-grabbing transition-all ${
+                      isBlacklistCol
+                        ? "opacity-50 grayscale hover:grayscale-0 hover:opacity-100 transition-all duration-500"
+                        : isHot
+                          ? "border-[var(--apple-orange)]/20 shadow-[0_0_20px_rgba(255,184,104,0.2)] hover:shadow-[0_0_20px_rgba(255,184,104,0.15)]"
+                          : isCold
+                            ? "opacity-80"
+                            : ""
+                    }`}
                   >
-                    <p className="truncate text-[15px] font-medium text-[var(--foreground)]">
-                      {lead.name ?? lead.email ?? lead.phone ?? "İsimsiz"}
-                    </p>
-                    <div className="mt-1.5 space-y-0.5 text-[10px] leading-tight text-[var(--muted)]">
-                      <p>
-                        Intent{" "}
-                        <span
-                          className={
-                            lead.intentScore != null && lead.intentScore >= 70
-                              ? "font-semibold text-[var(--apple-green)]"
-                              : lead.intentScore != null && lead.intentScore >= 40
-                                ? "font-semibold text-[var(--apple-orange)]"
-                                : "font-semibold text-[var(--apple-red)]"
-                          }
-                        >
-                          {lead.intentScore ?? "—"}
-                        </span>
-                        {" · "}
-                        {lead.callCount} ar.
-                        {lead.unreachableCount > 0 ? ` · ${lead.unreachableCount} ulaş.` : ""}
-                      </p>
-                      <p>Son: {fmtShort(lead.lastContactAt)}</p>
-                      <p>
-                        Sonraki:{" "}
-                        <span
-                          className={
-                            lead.nextFollowUpAt &&
-                            new Date(lead.nextFollowUpAt) < new Date()
-                              ? "font-medium text-[var(--apple-red)]"
-                              : ""
-                          }
-                        >
-                          {fmtShort(lead.nextFollowUpAt)}
-                        </span>
-                      </p>
+                    {/* Card header row */}
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        {isHot && (
+                          <span className="bg-[var(--apple-orange)]/15 text-[var(--apple-orange)] text-[9px] font-black tracking-widest uppercase px-2 py-0.5 rounded-full">
+                            HOT
+                          </span>
+                        )}
+                        {!isHot && (
+                          <span className={`text-[9px] font-black tracking-widest uppercase px-2 py-0.5 rounded-full ${
+                            lead.completeness === "COMPLETE"
+                              ? "bg-[var(--apple-green)]/10 text-[var(--apple-green)]"
+                              : "bg-[var(--apple-orange)]/10 text-[var(--apple-orange)]"
+                          }`}>
+                            {lead.completeness === "COMPLETE" ? "TAM" : "EKSİK"}
+                          </span>
+                        )}
+                      </div>
+                      <span className="material-symbols-outlined text-[var(--muted)] text-[18px] select-none">
+                        drag_indicator
+                      </span>
                     </div>
-                  </Link>
-                  <div className="mt-2 flex items-center justify-end gap-1 border-t border-[var(--apple-border)]/80 pt-2 opacity-0 transition group-hover:opacity-100">
-                    {lead.phone && (
-                      <a
-                        href={`tel:${lead.phone}`}
-                        className="rounded-lg p-1.5 text-[var(--apple-blue)] hover:bg-[var(--apple-blue)]/10"
-                        title="Ara"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <Phone className="h-4 w-4" />
-                      </a>
-                    )}
+
                     <Link
                       href={`/leads/${lead.id}`}
-                      className="rounded-lg p-1.5 text-[var(--muted)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
-                      title="Detay"
+                      className="block"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <ExternalLink className="h-4 w-4" />
+                      <p className="text-white font-bold text-lg mb-1 leading-tight truncate">
+                        {lead.name ?? lead.email ?? lead.phone ?? "İsimsiz"}
+                      </p>
+                      <div className="space-y-0.5 text-[var(--muted)] text-xs">
+                        <p>
+                          Intent{" "}
+                          <span
+                            className={
+                              lead.intentScore != null && lead.intentScore >= 70
+                                ? "font-semibold text-[var(--apple-green)]"
+                                : lead.intentScore != null && lead.intentScore >= 40
+                                  ? "font-semibold text-[var(--apple-orange)]"
+                                  : "font-semibold text-[var(--apple-red)]"
+                            }
+                          >
+                            {lead.intentScore ?? "—"}
+                          </span>
+                          {" · "}
+                          {lead.callCount} ar.
+                          {lead.unreachableCount > 0 ? ` · ${lead.unreachableCount} ulaş.` : ""}
+                        </p>
+                        <p>Son: {fmtShort(lead.lastContactAt)}</p>
+                        <p>
+                          Sonraki:{" "}
+                          <span
+                            className={
+                              lead.nextFollowUpAt &&
+                              new Date(lead.nextFollowUpAt) < new Date()
+                                ? "font-medium text-[var(--apple-red)]"
+                                : ""
+                            }
+                          >
+                            {fmtShort(lead.nextFollowUpAt)}
+                          </span>
+                        </p>
+                      </div>
                     </Link>
-                  </div>
-                </li>
-              ))}
+
+                    {/* Action row — hover visible */}
+                    <div className="mt-3 flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      {lead.phone && (
+                        <a
+                          href={`tel:${lead.phone}`}
+                          className="w-8 h-8 rounded-full bg-[var(--crm-surface-highest,#353437)]/60 flex items-center justify-center text-[var(--apple-blue)] hover:bg-[var(--apple-blue)]/20 transition-all"
+                          title="Ara"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <span className="material-symbols-outlined text-[16px]">call</span>
+                        </a>
+                      )}
+                      <Link
+                        href={`/leads/${lead.id}`}
+                        className="w-8 h-8 rounded-full bg-[var(--crm-surface-highest,#353437)]/60 flex items-center justify-center text-[var(--apple-blue)] hover:bg-[var(--apple-blue)]/20 transition-all"
+                        title="Detay"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <span className="material-symbols-outlined text-[16px]">open_in_new</span>
+                      </Link>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
+
+            {/* Empty column placeholder */}
+            {leads.length === 0 && (
+              <div className="border border-dashed border-[var(--apple-border)] rounded-2xl min-h-[120px] flex items-center justify-center text-[var(--muted)] text-xs italic">
+                Kart yok
+              </div>
+            )}
           </div>
         );
       })}

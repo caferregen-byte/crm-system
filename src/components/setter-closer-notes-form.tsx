@@ -32,32 +32,44 @@ export function SetterCloserNotesForm({
   }
 
   return (
-    <div className="space-y-3">
-      <div>
-        <label className="text-xs font-medium text-slate-500">Setter notu</label>
+    <div className="space-y-4">
+      {/* Setter Notes */}
+      <div className="bg-[var(--crm-surface-low,#1b1b1d)] rounded-[2rem] p-6 border border-white/5">
+        <div className="flex items-center gap-2 mb-4">
+          <span className="material-symbols-outlined text-[var(--apple-orange)]">person_search</span>
+          <span className="text-xs font-black tracking-widest text-[var(--muted)] uppercase">Setter Notları</span>
+        </div>
         <textarea
-          className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm dark:border-slate-600 dark:bg-slate-800"
+          className="w-full bg-[var(--crm-surface-highest,#353437)]/40 border-none rounded-xl text-sm text-[var(--foreground)] placeholder:text-[var(--muted)]/50 min-h-[100px] p-3 focus:outline-none focus:ring-1 focus:ring-[var(--apple-blue)]/40 resize-none"
+          placeholder="Görüşme notlarını buraya yazın..."
           rows={3}
           value={setter}
           onChange={(e) => setSetter(e.target.value)}
         />
       </div>
-      <div>
-        <label className="text-xs font-medium text-slate-500">Closer notu</label>
+
+      {/* Closer Notes */}
+      <div className="bg-[var(--crm-surface-low,#1b1b1d)] rounded-[2rem] p-6 border border-white/5">
+        <div className="flex items-center gap-2 mb-4">
+          <span className="material-symbols-outlined text-[var(--apple-green)]">handshake</span>
+          <span className="text-xs font-black tracking-widest text-[var(--muted)] uppercase">Closer Notları</span>
+        </div>
         <textarea
-          className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm dark:border-slate-600 dark:bg-slate-800"
+          className="w-full bg-[var(--crm-surface-highest,#353437)]/40 border-none rounded-xl text-sm text-[var(--foreground)] placeholder:text-[var(--muted)]/50 min-h-[100px] p-3 focus:outline-none focus:ring-1 focus:ring-[var(--apple-green)]/40 resize-none"
+          placeholder="Satış kapama detayları..."
           rows={3}
           value={closer}
           onChange={(e) => setCloser(e.target.value)}
         />
       </div>
+
       <button
         type="button"
         onClick={() => void save()}
         disabled={saving}
-        className="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 dark:bg-slate-200 dark:text-slate-900 dark:hover:bg-white"
+        className="w-full py-3 bg-[var(--apple-blue)]/10 text-[var(--apple-blue)] rounded-xl text-xs font-bold uppercase tracking-widest hover:bg-[var(--apple-blue)]/20 transition-all disabled:opacity-60"
       >
-        {saving ? "Kaydediliyor…" : "Notları kaydet"}
+        {saving ? "Kaydediliyor…" : "Notları Kaydet"}
       </button>
     </div>
   );

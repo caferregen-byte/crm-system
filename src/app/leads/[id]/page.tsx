@@ -1,12 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  ArrowLeft,
   FileText,
   PhoneCall,
   Calendar,
   StickyNote,
-  ChevronDown,
 } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { runPrisma } from "@/lib/safe-prisma";
@@ -68,12 +66,9 @@ export default async function LeadDetailPage({ params }: Props) {
     <div className="space-y-8">
       <MarkLeadSeen leadId={lead.id} />
 
-      <Link
-        href="/leads"
-        className="inline-flex items-center gap-2 text-[13px] text-[var(--muted)] transition hover:text-[var(--apple-blue)]"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Leadler
+      <Link href="/leads" className="inline-flex items-center gap-2 text-[var(--muted)] hover:text-[var(--apple-blue)] transition-colors group mb-6">
+        <span className="material-symbols-outlined text-sm group-hover:-translate-x-1 transition-transform">arrow_back</span>
+        <span className="text-sm font-medium tracking-tight">Tüm Leadler&apos;e Dön</span>
       </Link>
 
       <LeadDetailHero lead={lead} leadId={lead.id} />
@@ -90,13 +85,9 @@ export default async function LeadDetailPage({ params }: Props) {
         <FollowUpAdviceCard leadId={lead.id} show={showFollowUpAdvice} />
       )}
 
-      <div className="border-t border-[var(--apple-border)] pt-8">
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--muted)]">
-          Kayıt detayı
-        </h2>
-        <p className="mt-1 text-[13px] text-[var(--muted)]">
-          Formlar, notlar, geçmiş — ihtiyaç olduğunda aşağıda.
-        </p>
+      <div className="border-t border-white/[0.06] pt-8">
+        <h2 className="text-[11px] font-black uppercase tracking-[0.16em] text-[var(--muted)]">Kayıt Detayı</h2>
+        <p className="mt-1 text-[13px] text-[var(--muted)]">Formlar, notlar, geçmiş — ihtiyaç olduğunda aşağıda.</p>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-3">
@@ -125,7 +116,7 @@ export default async function LeadDetailPage({ params }: Props) {
               {lead.callLogs.map((c) => (
                 <li
                   key={c.id}
-                  className="flex justify-between gap-4 rounded-xl border border-[var(--apple-border)] bg-[var(--apple-bg)] px-3 py-2.5 text-[14px]"
+                  className="flex justify-between gap-4 rounded-xl border border-white/5 bg-[var(--apple-surface)] px-4 py-3 text-sm"
                 >
                   <span className="text-[var(--muted)]">
                     {new Date(c.createdAt).toLocaleString("tr-TR")} —{" "}
@@ -140,12 +131,12 @@ export default async function LeadDetailPage({ params }: Props) {
             </ul>
           </Section>
 
-          <details className="apple-card overflow-hidden p-0">
+          <details className="bg-[var(--crm-surface-low,#1b1b1d)] rounded-2xl border border-white/5 overflow-hidden p-0">
             <summary className="flex cursor-pointer items-center gap-2 px-5 py-4 font-medium text-[var(--foreground)]">
-              <ChevronDown className="h-4 w-4 text-[var(--muted)]" />
+              <span className="material-symbols-outlined text-[18px] text-[var(--muted)]">expand_more</span>
               Wufoo ham veri
             </summary>
-            <pre className="max-h-64 overflow-auto border-t border-[var(--apple-border)] bg-[var(--apple-bg)] p-4 text-[11px] text-[var(--foreground)]">
+            <pre className="max-h-64 overflow-auto border-t border-white/[0.06] bg-[var(--crm-surface-lowest,#0e0e10)] p-4 text-[11px] text-[var(--foreground)]">
               {raw ? JSON.stringify(raw, null, 2) : "—"}
             </pre>
           </details>
@@ -155,7 +146,7 @@ export default async function LeadDetailPage({ params }: Props) {
               {lead.statusHistory.map((s) => (
                 <li
                   key={s.id}
-                  className="flex gap-3 border-b border-[var(--apple-border)] pb-2 last:border-0"
+                  className="flex gap-3 border-b border-white/[0.06] pb-2 last:border-0"
                 >
                   <span className="shrink-0 text-[var(--muted)]">
                     {new Date(s.createdAt).toLocaleString("tr-TR")}
@@ -184,7 +175,7 @@ export default async function LeadDetailPage({ params }: Props) {
               />
             </div>
           ) : (
-            <div className="apple-card border-[var(--apple-red)]/40 bg-[var(--apple-red)]/10 text-[var(--apple-red)]">
+            <div className="bg-[var(--apple-red)]/10 border border-[var(--apple-red)]/20 rounded-2xl p-6 text-[var(--apple-red)]">
               Bu kayıt blacklist — yeni iletişim aksiyonları kilitli.
             </div>
           )}
@@ -256,17 +247,17 @@ function Section({
   children,
 }: {
   id?: string;
-  icon: React.ReactNode;
+  icon?: React.ReactNode;
   title: string;
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="apple-card scroll-mt-24">
-      <h2 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
-        <span className="text-[var(--muted)]">{icon}</span>
+    <section id={id} className="bg-[var(--crm-surface-low,#1b1b1d)] rounded-[2rem] p-6 border border-white/5 scroll-mt-24">
+      <h2 className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.14em] text-[var(--muted)] mb-4">
+        {icon && <span className="text-[var(--muted)]">{icon}</span>}
         {title}
       </h2>
-      <div className="mt-4">{children}</div>
+      <div>{children}</div>
     </section>
   );
 }

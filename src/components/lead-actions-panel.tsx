@@ -106,17 +106,25 @@ export function LeadActionsPanel({
   const followBusy = busy === "follow_up";
 
   return (
-    <div className="apple-card space-y-5 ring-1 ring-[var(--apple-border)] dark:bg-[var(--apple-surface)] dark:shadow-[0_8px_32px_rgba(0,0,0,0.35)]">
-      <div>
-        <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
-          Aksiyon merkezi
-        </h3>
-        <p className="mt-1 text-[13px] text-[var(--muted)]">
-          Tek tık — satış akışı
-        </p>
+    <div className="glass border border-white/10 rounded-[2rem] p-6 shadow-2xl dark:glass bg-[var(--apple-surface)] space-y-5">
+      <h3 className="text-sm font-black tracking-widest text-[var(--muted)] uppercase mb-4 text-center">
+        HIZLI AKSİYONLAR
+      </h3>
+
+      <div className="grid grid-cols-1 gap-3">
+        {phone && (
+          <a href={`tel:${phone}`} className="flex items-center justify-center gap-3 w-full bg-gradient-to-r from-[var(--apple-blue)] to-[var(--crm-primary-container,#3e90ff)] text-white font-extrabold py-4 rounded-2xl hover:scale-[1.02] active:scale-95 transition-all shadow-lg shadow-[var(--apple-blue)]/20">
+            <span className="material-symbols-outlined" style={{fontVariationSettings: "'FILL' 1"}}>call</span>
+            ŞİMDİ ARA
+          </a>
+        )}
+        <button type="button" className="flex items-center justify-center gap-3 w-full bg-[var(--crm-surface-highest,#353437)] text-[var(--foreground)] font-bold py-4 rounded-2xl border border-white/5 hover:bg-[var(--crm-surface-high,#2a2a2c)] transition-all">
+          <span className="material-symbols-outlined">chat</span>
+          MESAJ AT
+        </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 rounded-xl bg-[var(--apple-bg)] p-4 dark:bg-black/40">
+      <div className="grid grid-cols-2 gap-4 bg-[var(--crm-surface-low,#1b1b1d)] rounded-2xl p-4">
         <div>
           <p className="text-[11px] font-medium uppercase text-[var(--muted)]">Arama</p>
           <p className="mt-1 text-4xl font-semibold tabular-nums text-[var(--foreground)]">
@@ -155,7 +163,7 @@ export function LeadActionsPanel({
       </div>
 
       <textarea
-        className="w-full rounded-xl border border-[var(--apple-border)] bg-[var(--apple-bg)] p-3 text-[14px] text-[var(--foreground)] placeholder:text-[var(--muted)] focus:border-[var(--apple-blue)] focus:outline-none focus:ring-2 focus:ring-[var(--apple-ring)] dark:bg-black/30"
+        className="w-full rounded-xl border border-white/5 bg-[var(--crm-surface-low,#1b1b1d)] p-3 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-2 focus:ring-[var(--apple-blue)]/20"
         rows={2}
         placeholder="İsteğe bağlı not — aksiyonlara eklenir"
         value={note}
