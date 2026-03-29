@@ -1,0 +1,14 @@
+
+# clerk configuration (can include secrets)
+/.clerk/
+
+# Next.js build output
+.next/
+out/
+
+# Dependencies
+node_modules/
+
+# Misc
+.DS_Store
+*.log

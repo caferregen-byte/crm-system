@@ -48,8 +48,8 @@ export function CommandCenterStrip({ dueToday, overdue }: Props) {
         }`}
       >
         <div className="flex items-center gap-4">
-          <div className="bg-white/20 p-3 rounded-xl">
-            <span className="material-symbols-outlined font-bold text-white">
+          <div className={`p-3 rounded-xl ${overdue > 0 ? "bg-white/20" : "bg-[var(--apple-red)]/10"}`}>
+            <span className={`material-symbols-outlined font-bold ${overdue > 0 ? "text-white" : "text-[var(--apple-red)]"}`}>
               notification_important
             </span>
           </div>

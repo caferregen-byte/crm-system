@@ -34,15 +34,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-full bg-[var(--background)] text-[var(--foreground)]">
       {/* Top Nav */}
       <nav
-        className="fixed top-0 w-full z-50 border-b border-white/5 dark:border-white/[0.06] backdrop-blur-xl"
-        style={{ background: "rgba(19,19,21,0.7)" }}
+        className="fixed top-0 w-full z-50 border-b border-black/[0.06] dark:border-white/[0.06] backdrop-blur-xl bg-white/70 dark:bg-[rgba(19,19,21,0.7)]"
       >
         <div className="flex justify-between items-center max-w-7xl mx-auto px-6 md:px-8 py-4">
           {/* Sol: Logo + Navigasyon */}
           <div className="flex items-center gap-8">
             <Link
               href="/"
-              className="text-[17px] font-bold tracking-tighter text-white transition hover:opacity-80"
+              className="text-[17px] font-bold tracking-tighter text-[var(--foreground)] transition hover:opacity-70"
             >
               SatışMakinesi
             </Link>
@@ -54,7 +53,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                   className={`px-4 py-1.5 rounded-full transition-all duration-200 ${
                     isActive(href)
                       ? "text-[var(--apple-blue)] bg-[var(--apple-blue)]/10"
-                      : "text-[var(--muted)] hover:text-white hover:bg-white/[0.06]"
+                      : "text-[var(--muted)] hover:text-[var(--foreground)] hover:bg-black/[0.05] dark:hover:bg-white/[0.06]"
                   }`}
                 >
                   {label}

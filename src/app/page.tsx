@@ -108,7 +108,7 @@ async function HomeContent() {
             <Link
               key={title}
               href={href}
-              className="glass border border-white/5 rounded-2xl p-4 space-y-3 dark:glass bg-[var(--apple-surface)] hover:bg-white/[0.03] transition-all active:scale-[0.97]"
+              className="glass border border-black/[0.07] dark:border-white/5 rounded-2xl p-4 space-y-3 dark:glass bg-[var(--apple-surface)] hover:bg-black/[0.03] transition-all active:scale-[0.97]"
             >
               {kpiIcons[title] ? (
                 <span className={`material-symbols-outlined text-[22px] ${kpiColors[title] ?? "text-[var(--apple-blue)]"}`}>
@@ -143,7 +143,7 @@ async function HomeContent() {
 
         {/* Hızlı İstatistikler — sağ 1/3 */}
         <div className="space-y-4">
-          <div className="glass border border-white/5 rounded-3xl p-6 dark:glass bg-[var(--apple-surface)]">
+          <div className="glass border border-black/[0.07] dark:border-white/5 rounded-3xl p-6 dark:glass bg-[var(--apple-surface)]">
             <h3 className="font-bold text-[var(--foreground)] text-lg mb-6 tracking-tight">
               Hızlı İstatistikler
             </h3>
@@ -202,7 +202,7 @@ async function HomeContent() {
               </div>
 
               {/* Hızlı linkler */}
-              <div className="pt-2 border-t border-white/[0.06] flex flex-wrap gap-2">
+              <div className="pt-2 border-t border-black/[0.07] dark:border-white/[0.06] flex flex-wrap gap-2">
                 <Link
                   href="/leads/new"
                   className="text-[var(--apple-blue)] text-xs font-bold hover:underline"

@@ -85,7 +85,7 @@ export default async function LeadDetailPage({ params }: Props) {
         <FollowUpAdviceCard leadId={lead.id} show={showFollowUpAdvice} />
       )}
 
-      <div className="border-t border-white/[0.06] pt-8">
+      <div className="border-t border-black/[0.07] dark:border-white/[0.06] pt-8">
         <h2 className="text-[11px] font-black uppercase tracking-[0.16em] text-[var(--muted)]">Kayıt Detayı</h2>
         <p className="mt-1 text-[13px] text-[var(--muted)]">Formlar, notlar, geçmiş — ihtiyaç olduğunda aşağıda.</p>
       </div>
@@ -116,7 +116,7 @@ export default async function LeadDetailPage({ params }: Props) {
               {lead.callLogs.map((c) => (
                 <li
                   key={c.id}
-                  className="flex justify-between gap-4 rounded-xl border border-white/5 bg-[var(--apple-surface)] px-4 py-3 text-sm"
+                  className="flex justify-between gap-4 rounded-xl border border-black/[0.07] dark:border-white/5 bg-[var(--apple-surface)] px-4 py-3 text-sm"
                 >
                   <span className="text-[var(--muted)]">
                     {new Date(c.createdAt).toLocaleString("tr-TR")} —{" "}
@@ -131,12 +131,12 @@ export default async function LeadDetailPage({ params }: Props) {
             </ul>
           </Section>
 
-          <details className="bg-[var(--crm-surface-low,#1b1b1d)] rounded-2xl border border-white/5 overflow-hidden p-0">
+          <details className="bg-[var(--crm-surface-low,#eff4f8)] rounded-2xl border border-black/[0.07] dark:border-white/5 overflow-hidden p-0">
             <summary className="flex cursor-pointer items-center gap-2 px-5 py-4 font-medium text-[var(--foreground)]">
               <span className="material-symbols-outlined text-[18px] text-[var(--muted)]">expand_more</span>
               Wufoo ham veri
             </summary>
-            <pre className="max-h-64 overflow-auto border-t border-white/[0.06] bg-[var(--crm-surface-lowest,#0e0e10)] p-4 text-[11px] text-[var(--foreground)]">
+            <pre className="max-h-64 overflow-auto border-t border-black/[0.07] dark:border-white/[0.06] bg-[var(--crm-surface-low,#eff4f8)] p-4 text-[11px] text-[var(--foreground)]">
               {raw ? JSON.stringify(raw, null, 2) : "—"}
             </pre>
           </details>
@@ -146,7 +146,7 @@ export default async function LeadDetailPage({ params }: Props) {
               {lead.statusHistory.map((s) => (
                 <li
                   key={s.id}
-                  className="flex gap-3 border-b border-white/[0.06] pb-2 last:border-0"
+                  className="flex gap-3 border-b border-black/[0.07] dark:border-white/[0.06] pb-2 last:border-0"
                 >
                   <span className="shrink-0 text-[var(--muted)]">
                     {new Date(s.createdAt).toLocaleString("tr-TR")}
@@ -252,7 +252,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="bg-[var(--crm-surface-low,#1b1b1d)] rounded-[2rem] p-6 border border-white/5 scroll-mt-24">
+    <section id={id} className="bg-[var(--crm-surface-low,#eff4f8)] rounded-[2rem] p-6 border border-black/[0.07] dark:border-white/5 scroll-mt-24">
       <h2 className="flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.14em] text-[var(--muted)] mb-4">
         {icon && <span className="text-[var(--muted)]">{icon}</span>}
         {title}

@@ -136,7 +136,7 @@ export default async function LeadsPage({ searchParams }: Props) {
       </header>
 
       <section className="mb-8">
-        <form className="glass border border-white/5 rounded-[2rem] p-4 flex flex-col lg:flex-row items-center gap-4 dark:glass bg-[var(--apple-surface)]" action="/leads" method="get">
+        <form className="glass border border-transparent rounded-[2rem] p-4 flex flex-col lg:flex-row items-center gap-4 dark:glass bg-[var(--apple-surface)]" action="/leads" method="get">
           <div className="relative flex-grow w-full">
             <span className="material-symbols-outlined absolute left-5 top-1/2 -translate-y-1/2 text-[var(--muted)] text-[22px]">search</span>
             <input
